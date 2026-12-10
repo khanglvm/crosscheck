@@ -3,6 +3,7 @@
 CrossCheck is a static security analyzer, MCP tool server, and on-chain audit attestation registry for Gno.land (`v1.8.1-rc.1`) smart contracts. It helps realm authors, auditors, and CI pipelines catch Gno-specific vulnerability classes before deployment and publish verifiable SHA-256 audit digests on-chain.
 
 - Live browser inspector: https://khanglvm.github.io/crosscheck/
+- 60-second studio demo walkthrough (MP4): https://khanglvm.github.io/crosscheck/demo-walkthrough.mp4
 - Pure package: `gno.land/p/nym-khanglvm001/auditcheck/v0`
 - Attestation realm: `gno.land/r/nym-khanglvm001/crosscheck`
 - Target testnet: `onyx-1` (namespace `nym-khanglvm001`, deployer `g1d74q3dqmwysvyev0qdu9flf8gtwl06ylyvyg9w`)
@@ -122,10 +123,10 @@ All checks were executed locally against Gno `v1.8.1-rc.1` and Go `1.27.3`:
 - `gno test -v ./...` (`gno/`): 22/22 tests passed (10 in `p/auditcheck/v0`, 12 in `r/crosscheck`), covering grading, input bounds, invariant checks, `cur.Previous().Address()` realm calls, coin rejection, revocation fallback, pagination, Markdown escaping, and JSON render snapshots.
 - Self-dogfood scan (`crosscheck scan ./gno --fail-on low`): Grade A, `0 Critical | 0 High | 0 Medium | 0 Low | 0 Info`.
 - Local `gnodev` E2E test: Loaded both package and realm on local `gnodev`, executed `SubmitAttestation` (gas used `11,115,646`, storage delta `7,926 bytes`, storage fee `792,600 ugnot`) and `EndorseAttestation` (gas used `7,696,119`, storage delta `436 bytes`, storage fee `43,600 ugnot`), and verified `vm/qrender` Markdown and JSON output.
-- Real-world codebase validation: Running `crosscheck scan` on MilestoneVault's `gno/` codebase reported `0 Critical` and caught a genuine unbounded `ReverseIterate` loop in `renderUser` (`CC-003`).
+- Real-world codebase validation: Running `crosscheck scan` on MilestoneVault's `gno/` codebase caught a genuine unbounded `ReverseIterate` loop in `renderUser` (`CC-003`, High) and unchecked coin sums (`CC-007`). Bounding `renderUser` pagination and guarding coin sums brought MilestoneVault to Grade A (`0 Critical | 0 High | 0 Medium | 0 Low`) with 29/29 passing `gno test` checks.
 - Web inspector (`docs/index.html`): 0 console errors and `CLS = 0.0000` at both `1440x900` and `390x844` in headless Chromium.
 
-See [docs/DEMO.md](docs/DEMO.md) for the full walkthrough script.
+Watch the [60-second demo walkthrough](https://khanglvm.github.io/crosscheck/demo-walkthrough.mp4) (thumbnail in [marketing/crosscheck_demo_thumb.png](marketing/crosscheck_demo_thumb.png)) or follow [docs/DEMO.md](docs/DEMO.md) to run each step locally.
 
 ## Repository layout
 
