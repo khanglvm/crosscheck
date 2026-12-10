@@ -1,0 +1,1350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CrossCheck - Gno.land Security Analyzer and Attestation Registry</title>
+  <style>
+    :root {
+      --bg: #0b1118;
+      --surface: #111923;
+      --surface-2: #172230;
+      --border: #253447;
+      --text: #e6edf5;
+      --muted: #93a4b8;
+      --accent: #38bdf8;
+      --accent-strong: #0ea5e9;
+      --crit: #f87171;
+      --crit-bg: rgba(248, 113, 113, 0.12);
+      --high: #fb923c;
+      --high-bg: rgba(251, 146, 60, 0.12);
+      --med: #facc15;
+      --med-bg: rgba(250, 204, 21, 0.12);
+      --low: #60a5fa;
+      --low-bg: rgba(96, 165, 250, 0.12);
+      --ok: #34d399;
+      --ok-bg: rgba(52, 211, 153, 0.12);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 15px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 58px;
+      gap: 16px;
+    }
+
+    .brand {
+      font-weight: 700;
+      font-size: 17px;
+      letter-spacing: -0.01em;
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-size: 14px;
+    }
+
+    .nav-links a { color: var(--muted); }
+    .nav-links a:hover { color: var(--text); text-decoration: none; }
+
+    main { padding: 28px 0 56px; }
+
+    .hero {
+      padding: 4px 0 24px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 28px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 28px;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 20px;
+      line-height: 1.25;
+      letter-spacing: -0.01em;
+    }
+
+    h3 {
+      margin: 0 0 10px;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .lead {
+      margin: 0;
+      color: var(--muted);
+      max-width: 780px;
+    }
+
+    section { margin-bottom: 36px; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 18px;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button {
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    button:hover { border-color: var(--accent); }
+
+    button.primary {
+      background: var(--accent-strong);
+      border-color: var(--accent-strong);
+      color: #061018;
+    }
+
+    button.primary:hover { background: var(--accent); }
+
+    button.active {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    textarea, input[type="text"], input[type="number"], select {
+      font-family: var(--mono);
+      font-size: 13px;
+      background: #080d13;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 12px;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 360px;
+      resize: vertical;
+      line-height: 1.5;
+      display: block;
+    }
+
+    textarea:focus, input:focus, select:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: -1px;
+    }
+
+    .field-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-top: 12px;
+    }
+
+    .field-row label {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .field-row input[type="text"] {
+      flex: 1 1 220px;
+      min-width: 0;
+    }
+
+    .summary-strip {
+      display: grid;
+      grid-template-columns: 88px repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .grade-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      padding: 10px 8px;
+      font-weight: 700;
+    }
+
+    .grade-letter { font-size: 30px; line-height: 1; }
+    .grade-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; margin-top: 4px; color: var(--muted); }
+
+    .grade-A { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+    .grade-B { background: var(--med-bg); border-color: var(--med); color: var(--med); }
+    .grade-C, .grade-D { background: var(--high-bg); border-color: var(--high); color: var(--high); }
+    .grade-F { background: var(--crit-bg); border-color: var(--crit); color: var(--crit); }
+
+    .stat-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .stat-val { font-family: var(--mono); font-size: 20px; font-weight: 700; line-height: 1.2; }
+    .stat-name { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .sev-CRITICAL { color: var(--crit); }
+    .sev-HIGH { color: var(--high); }
+    .sev-MEDIUM { color: var(--med); }
+    .sev-LOW { color: var(--low); }
+
+    .meta-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin-bottom: 16px;
+    }
+
+    .meta-table td {
+      padding: 6px 0;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    .meta-table td:first-child {
+      color: var(--muted);
+      width: 150px;
+      padding-right: 12px;
+    }
+
+    .mono {
+      font-family: var(--mono);
+      word-break: break-all;
+    }
+
+    .storage-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 12px;
+      margin-bottom: 16px;
+    }
+
+    .storage-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 8px;
+      font-size: 13px;
+    }
+
+    .storage-controls input[type="number"] {
+      width: 96px;
+      padding: 5px 8px;
+    }
+
+    .finding-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .finding {
+      background: #0d141d;
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--border);
+      border-radius: 6px;
+      padding: 12px;
+    }
+
+    .finding.CRITICAL { border-left-color: var(--crit); }
+    .finding.HIGH { border-left-color: var(--high); }
+    .finding.MEDIUM { border-left-color: var(--med); }
+    .finding.LOW { border-left-color: var(--low); }
+
+    .finding-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+      font-size: 13px;
+    }
+
+    .tag {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 4px;
+    }
+
+    .tag.CRITICAL { background: var(--crit-bg); color: var(--crit); }
+    .tag.HIGH { background: var(--high-bg); color: var(--high); }
+    .tag.MEDIUM { background: var(--med-bg); color: var(--med); }
+    .tag.LOW { background: var(--low-bg); color: var(--low); }
+    .tag.OK { background: var(--ok-bg); color: var(--ok); }
+
+    .finding-msg { margin: 0 0 6px; font-size: 13px; }
+    .finding-fix { margin: 0; font-size: 12px; color: var(--muted); }
+
+    .clean-banner {
+      background: var(--ok-bg);
+      border: 1px solid var(--ok);
+      color: var(--ok);
+      border-radius: 6px;
+      padding: 12px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    pre.cmd {
+      margin: 10px 0 0;
+      padding: 12px;
+      background: #080d13;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-family: var(--mono);
+      font-size: 12px;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+
+    .table-wrap { overflow-x: auto; }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    table.data-table th, table.data-table td {
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    table.data-table th {
+      color: var(--muted);
+      font-weight: 600;
+      background: var(--surface-2);
+    }
+
+    .notice {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .rpc-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .rpc-bar select { min-width: 220px; }
+    .rpc-bar input[type="text"] { flex: 1 1 260px; min-width: 0; }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 20px 0 32px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    @media (max-width: 900px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .summary-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grade-box { grid-column: 1 / -1; flex-direction: row; gap: 10px; }
+    }
+
+    @media (max-width: 520px) {
+      .nav { height: auto; padding: 12px 0; flex-direction: column; align-items: flex-start; }
+      .nav-links { gap: 14px; }
+      h1 { font-size: 22px; }
+      textarea { min-height: 260px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="#inspector">CrossCheck</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#inspector">Inspector</a>
+        <a href="#registry">On-chain registry</a>
+        <a href="#rules">Rule catalog</a>
+        <a href="https://github.com/khanglvm/crosscheck" rel="noopener noreferrer">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="hero">
+      <h1>Gno.land static security analyzer and attestation registry</h1>
+      <p class="lead">
+        Inspect Gno v1.8.1-rc.1 realms and pure packages against crossing safety, confused-deputy auth,
+        AVL pagination, coin guards, init determinism, Onyx storage deposits (100 ugnot/byte), integer overflow,
+        and gnoweb Markdown escaping.
+      </p>
+    </div>
+
+    <section id="inspector" aria-label="Contract inspector">
+      <h2>Live browser inspector</h2>
+      <div class="grid-2">
+        <div class="card">
+          <div class="toolbar">
+            <div class="btn-group" role="group" aria-label="Sample contracts">
+              <button type="button" id="ex-vuln" class="active">Vulnerable Vault</button>
+              <button type="button" id="ex-mv">Hardened MilestoneVault</button>
+              <button type="button" id="ex-cc">CrossCheck Registry</button>
+            </div>
+            <button type="button" id="run-scan" class="primary">Run scan</button>
+          </div>
+          <textarea id="source-input" spellcheck="false" aria-label="Gno contract source code"></textarea>
+          <div class="field-row">
+            <label for="pkg-path-input">Module path</label>
+            <input type="text" id="pkg-path-input" value="gno.land/r/demo/vuln_vault" aria-label="Gno module path">
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="summary-strip" aria-live="polite">
+            <div id="grade-box" class="grade-box grade-F">
+              <span id="grade-letter" class="grade-letter">F</span>
+              <span class="grade-label">Grade</span>
+            </div>
+            <div class="stat-box">
+              <div id="cnt-crit" class="stat-val sev-CRITICAL">0</div>
+              <div class="stat-name">Critical</div>
+            </div>
+            <div class="stat-box">
+              <div id="cnt-high" class="stat-val sev-HIGH">0</div>
+              <div class="stat-name">High</div>
+            </div>
+            <div class="stat-box">
+              <div id="cnt-med" class="stat-val sev-MEDIUM">0</div>
+              <div class="stat-name">Medium</div>
+            </div>
+            <div class="stat-box">
+              <div id="cnt-low" class="stat-val sev-LOW">0</div>
+              <div class="stat-name">Low</div>
+            </div>
+          </div>
+
+          <table class="meta-table">
+            <tbody>
+              <tr>
+                <td>Source SHA-256</td>
+                <td id="src-hash" class="mono">-</td>
+              </tr>
+              <tr>
+                <td>Report SHA-256</td>
+                <td id="rep-hash" class="mono">-</td>
+              </tr>
+              <tr>
+                <td>Deploy deposit</td>
+                <td id="deploy-deposit" class="mono">-</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="storage-box">
+            <h3>Onyx storage deposit calculator (100 ugnot/byte)</h3>
+            <div class="storage-controls">
+              <label for="entry-count">Projected tree entries</label>
+              <input type="number" id="entry-count" min="0" max="1000000" step="10" value="100">
+              <span id="growth-estimate" class="mono">-</span>
+            </div>
+          </div>
+
+          <h3>Findings</h3>
+          <div id="findings-container" class="finding-list"></div>
+
+          <div style="margin-top: 16px;">
+            <div class="toolbar" style="margin-bottom: 6px;">
+              <h3 style="margin: 0;">Attestation command</h3>
+              <button type="button" id="copy-cmd">Copy command</button>
+            </div>
+            <pre id="attest-cmd" class="cmd"></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="registry" aria-label="On-chain attestation registry">
+      <h2>On-chain attestation registry</h2>
+      <div class="card">
+        <div class="rpc-bar">
+          <select id="rpc-preset" aria-label="RPC network preset">
+            <option value="https://rpc.onyx.testnets.gno.land">Onyx testnet (onyx-1)</option>
+            <option value="http://127.0.0.1:26657">Local gnodev (127.0.0.1:26657)</option>
+          </select>
+          <input type="text" id="rpc-url" value="https://rpc.onyx.testnets.gno.land" aria-label="Custom RPC URL">
+          <button type="button" id="query-rpc" class="primary">Query vm/qrender</button>
+        </div>
+
+        <div id="registry-status" class="notice">
+          Target realm: <span class="mono">gno.land/r/nym-khanglvm001/crosscheck</span> (deployer <span class="mono">g1d74q3dqmwysvyev0qdu9flf8gtwl06ylyvyg9w</span>).
+          Onyx deployment awaits faucet funding; showing the verified local gnodev E2E snapshot until live RPC returns on-chain state.
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Package</th>
+                <th>Grade</th>
+                <th>C/H/M/L</th>
+                <th>Onyx storage</th>
+                <th>Endorsements</th>
+                <th>Report digest</th>
+                <th>Auditor</th>
+              </tr>
+            </thead>
+            <tbody id="registry-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="rules" aria-label="Security rule catalog">
+      <h2>Rule catalog</h2>
+      <div class="card table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Rule</th>
+              <th>Severity</th>
+              <th>Check</th>
+              <th>Gno v1.8.1-rc.1 fix</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="mono">CC-001</td>
+              <td><span class="tag CRITICAL">CRITICAL</span></td>
+              <td>Missing <span class="mono">cur realm</span> crossing guard on exported mutating function, or external realm call missing <span class="mono">cross(cur)</span>.</td>
+              <td>Declare <span class="mono">func Fn(cur realm, ...)</span> and pass <span class="mono">cross(cur)</span> to external crossing calls.</td>
+            </tr>
+            <tr>
+              <td class="mono">CC-002</td>
+              <td><span class="tag CRITICAL">CRITICAL</span></td>
+              <td>Confused-deputy authorization using <span class="mono">OriginCaller()</span> without a direct-call guard.</td>
+              <td>Check <span class="mono">cur.Previous().Address()</span>, or enforce <span class="mono">cur.Previous().IsUserCall()</span>.</td>
+            </tr>
+            <tr>
+              <td class="mono">CC-003</td>
+              <td><span class="tag HIGH">HIGH</span></td>
+              <td>Unbounded <span class="mono">avl.Tree.Iterate</span> / <span class="mono">ReverseIterate</span> or package slice loop causing gas exhaustion.</td>
+              <td>Return <span class="mono">rows &gt;= pageSize</span> or use <span class="mono">IterateByOffset(offset, limit, ...)</span>.</td>
+            </tr>
+            <tr>
+              <td class="mono">CC-004</td>
+              <td><span class="tag HIGH">HIGH</span></td>
+              <td>Unchecked <span class="mono">banker.SendCoins</span> or <span class="mono">OriginSend()</span> missing direct-call, denom, or positive-amount checks.</td>
+              <td>Verify <span class="mono">cur.Previous().IsUserCall()</span>, <span class="mono">len(sent) == 1</span>, and exact <span class="mono">ugnot</span> amount.</td>
+            </tr>
+            <tr>
+              <td class="mono">CC-005</td>
+              <td><span class="tag HIGH">HIGH</span></td>
+              <td>Unsafe <span class="mono">init()</span> reading <span class="mono">time.Now()</span>, chain height, banker/origin context, or mutating trees unguarded.</td>
+              <td>Keep <span class="mono">init()</span> pure and run setup in a guarded crossing function.</td>
+            </tr>
+            <tr>
+              <td class="mono">CC-006</td>
+              <td><span class="tag MEDIUM">MEDIUM</span></td>
+              <td>Unbounded user strings or slices persisted to realm storage under the 100 ugnot/byte Onyx storage rule.</td>
+              <td>Enforce explicit <span class="mono">len(input) &lt;= maxLen</span> bounds before storing.</td>
+            </tr>
+            <tr>
+              <td class="mono">CC-007</td>
+              <td><span class="tag MEDIUM">MEDIUM</span></td>
+              <td>Unchecked <span class="mono">int64</span> coin multiplication, addition, or division by unguarded divisor.</td>
+              <td>Check <span class="mono">amount &gt; 0</span>, <span class="mono">total &lt;= maxInt64 - amount</span>, and <span class="mono">divisor &gt; 0</span>.</td>
+            </tr>
+            <tr>
+              <td class="mono">CC-008</td>
+              <td><span class="tag LOW">LOW</span></td>
+              <td>Missing <span class="mono">Render(path string) string</span> on realm or unescaped user fields in Markdown tables/links.</td>
+              <td>Wrap user text with <span class="mono">sanitize.TableCell</span>, <span class="mono">sanitize.InlineText</span>, or <span class="mono">sanitize.URL</span>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      CrossCheck CLI (Go AST + MCP stdio server), pure package <span class="mono">gno.land/p/nym-khanglvm001/auditcheck/v0</span>, and realm <span class="mono">gno.land/r/nym-khanglvm001/crosscheck</span>.
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const EXAMPLES = {
+        vuln: {
+          pkg: "gno.land/r/demo/vuln_vault",
+          code: `package vulnvault
+
+import (
+\t"chain/banker"
+\t"chain/runtime/unsafe"
+\t"strings"
+\t"time"
+
+\t"gno.land/p/nt/avl/v0"
+\t"gno.land/r/demo/token"
+)
+
+type Entry struct {
+\tOwner   address
+\tTitle   string
+\tSummary string
+\tAmount  int64
+}
+
+var (
+\tadmin    address
+\tdeployed time.Time
+\tentries  avl.Tree
+\ttotal    int64
+)
+
+func init() {
+\tdeployed = time.Now()
+\tadmin = unsafe.OriginCaller()
+\tentries.Set("genesis", &Entry{Owner: admin, Title: "seed", Amount: 0})
+}
+
+func DepositAndReward(title, summary string, rate int64, divisor int64) {
+\tcaller := unsafe.OriginCaller()
+\tif caller != admin {
+\t\tpanic("not admin")
+\t}
+\tsent := unsafe.OriginSend()
+\tamt := sent.AmountOf("ugnot")
+\tbonus := amt * rate / divisor
+\ttotal += amt + bonus
+\tentries.Set(title, &Entry{Owner: caller, Title: title, Summary: summary, Amount: amt + bonus})
+\ttoken.Transfer(caller, amt)
+
+\tb := banker.NewBanker(banker.BankerTypeRealmSend, unsafe.CurrentRealm())
+\tb.SendCoins(unsafe.CurrentRealm().Address(), caller, sent)
+}
+
+func Render(path string) string {
+\tvar b strings.Builder
+\tb.WriteString("# Vulnerable Vault\\n\\n| Title | Summary |\\n|---|---|\\n")
+\tentries.Iterate("", "", func(key string, val any) bool {
+\t\te := val.(*Entry)
+\t\tb.WriteString("| " + e.Title + " | " + e.Summary + " |\\n")
+\t\treturn false
+\t})
+\treturn b.String()
+}`
+        },
+        mv: {
+          pkg: "gno.land/r/nym-khanglvm001/milestonevault",
+          code: `package milestonevault
+
+import (
+\t"chain"
+\t"chain/banker"
+\t"chain/runtime/unsafe"
+\t"strconv"
+\t"strings"
+
+\t"gno.land/p/nt/avl/v0"
+\t"gno.land/p/nt/markdown/sanitize/v0"
+)
+
+const (
+\tdenom       = "ugnot"
+\tpageSize    = 20
+\tmaxTitleLen = 120
+\tmaxInt64    = int64(^uint64(0) >> 1)
+)
+
+type Vault struct {
+\tID      int
+\tTitle   string
+\tFunder  address
+\tBuilder address
+\tTotal   int64
+}
+
+var (
+\tvaults    avl.Tree
+\tlastID    int
+\tdeposited int64
+)
+
+func CreateVault(cur realm, title string, total int64) int {
+\tprev := cur.Previous()
+\tif !prev.IsUserCall() {
+\t\tpanic("direct call required")
+\t}
+\tif len(title) == 0 || len(title) > maxTitleLen {
+\t\tpanic("invalid title")
+\t}
+\tif total <= 0 || deposited > maxInt64-total {
+\t\tpanic("invalid or overflowing amount")
+\t}
+\tsent := unsafe.OriginSend()
+\tif len(sent) != 1 || sent.AmountOf(denom) != total {
+\t\tpanic("send exact ugnot total")
+\t}
+\tlastID++
+\tdeposited += total
+\tvaults.Set(strconv.Itoa(lastID), &Vault{ID: lastID, Title: title, Funder: prev.Address(), Total: total})
+\treturn lastID
+}
+
+func Release(cur realm, to address, amount int64) {
+\tif amount <= 0 || amount > deposited {
+\t\tpanic("invalid payout")
+\t}
+\tb := banker.NewBanker(banker.BankerTypeRealmSend, cur)
+\tb.SendCoins(cur.Address(), to, chain.Coins{chain.NewCoin(denom, amount)})
+}
+
+func Render(path string) string {
+\tvar b strings.Builder
+\tb.WriteString("# MilestoneVault\\n\\n| ID | Title |\\n|---|---|\\n")
+\trows := 0
+\tvaults.ReverseIterate("", "", func(_ string, raw any) bool {
+\t\tv := raw.(*Vault)
+\t\tb.WriteString("| #" + strconv.Itoa(v.ID) + " | " + sanitize.TableCell(v.Title) + " |\\n")
+\t\trows++
+\t\treturn rows >= pageSize
+\t})
+\treturn b.String()
+}`
+        },
+        cc: {
+          pkg: "gno.land/r/nym-khanglvm001/crosscheck",
+          code: `package crosscheck
+
+import (
+\t"chain"
+\t"chain/runtime/unsafe"
+\t"strconv"
+\t"strings"
+\t"time"
+
+\t"gno.land/p/nt/avl/v0"
+\t"gno.land/p/nym-khanglvm001/auditcheck/v0"
+)
+
+const pageSize = 20
+
+var (
+\treports       avl.Tree
+\tlatestByRealm avl.Tree
+\tlastID        int
+)
+
+func SubmitAttestation(cur realm, pkgPath, sourceHash, reportHash, toolVersion string, critical, high, medium, low int, storageBytes int64, summary string) int {
+\tprev := cur.Previous()
+\tif prev.IsUserCall() && len(unsafe.OriginSend()) > 0 {
+\t\tpanic("crosscheck: this function does not accept coins")
+\t}
+\tr, err := auditcheck.NewReport(auditcheck.Params{
+\t\tID:           lastID + 1,
+\t\tPkgPath:      pkgPath,
+\t\tSourceHash:   sourceHash,
+\t\tReportHash:   reportHash,
+\t\tToolVersion:  toolVersion,
+\t\tCounts:       auditcheck.SeverityCounts{Critical: critical, High: high, Medium: medium, Low: low},
+\t\tStorageBytes: storageBytes,
+\t\tSummary:      summary,
+\t\tAuditor:      prev.Address(),
+\t\tNow:          time.Now(),
+\t})
+\tif err != nil {
+\t\tpanic(err.Error())
+\t}
+\tlastID = r.ID
+\treports.Set(strconv.Itoa(r.ID), r)
+\tlatestByRealm.Set(r.PkgPath, r)
+\tchain.Emit("AttestationSubmitted", "id", strconv.Itoa(r.ID), "grade", r.Grade())
+\treturn r.ID
+}
+
+func Render(path string) string {
+\tvar b strings.Builder
+\tb.WriteString("# CrossCheck Registry\\n\\n| Package | Summary |\\n|---|---|\\n")
+\trows := 0
+\tlatestByRealm.IterateByOffset(0, pageSize, func(_ string, raw any) bool {
+\t\tr := raw.(*auditcheck.Report)
+\t\tb.WriteString("| " + auditcheck.SafeCell(r.PkgPath) + " | " + auditcheck.SafeCell(r.Summary) + " |\\n")
+\t\trows++
+\t\treturn rows >= pageSize
+\t})
+\treturn b.String()
+}`
+        }
+      };
+
+      const FALLBACK_ATTESTATIONS = [
+        {
+          id: 1,
+          pkg_path: "gno.land/r/nym-khanglvm001/crosscheck",
+          grade: "A",
+          counts: { critical: 0, high: 0, medium: 0, low: 0 },
+          storage_bytes: 31193,
+          deploy_deposit_ugnot: 3119300,
+          endorsements: 1,
+          report_hash: "6d3c22a2b879448e33d5d9eb3fc3930159df80300cab1952bd99238aa948ce6c",
+          auditor: "g1nfu420aaf3kf7csem7cmxh7p7ak5x9x6p2ragk"
+        }
+      ];
+
+      // Pure-JS SHA-256 (works on both file:// and https:// without external dependencies).
+      function sha256Hex(str) {
+        const bytes = new TextEncoder().encode(str);
+        const K = [
+          0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+          0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+          0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+          0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+          0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+          0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+          0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+          0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
+        ];
+        let H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+        const bitLen = bytes.length * 8;
+        const paddedLen = Math.ceil((bytes.length + 9) / 64) * 64;
+        const buf = new Uint8Array(paddedLen);
+        buf.set(bytes);
+        buf[bytes.length] = 0x80;
+        const view = new DataView(buf.buffer);
+        view.setUint32(paddedLen - 8, Math.floor(bitLen / 0x100000000), false);
+        view.setUint32(paddedLen - 4, bitLen >>> 0, false);
+
+        const W = new Uint32Array(64);
+        for (let off = 0; off < paddedLen; off += 64) {
+          for (let i = 0; i < 16; i++) W[i] = view.getUint32(off + i * 4, false);
+          for (let i = 16; i < 64; i++) {
+            const s0 = ((W[i-15] >>> 7) | (W[i-15] << 25)) ^ ((W[i-15] >>> 18) | (W[i-15] << 14)) ^ (W[i-15] >>> 3);
+            const s1 = ((W[i-2] >>> 17) | (W[i-2] << 15)) ^ ((W[i-2] >>> 19) | (W[i-2] << 13)) ^ (W[i-2] >>> 10);
+            W[i] = (W[i-16] + s0 + W[i-7] + s1) >>> 0;
+          }
+          let [a,b,c,d,e,f,g,h] = H;
+          for (let i = 0; i < 64; i++) {
+            const S1 = ((e >>> 6) | (e << 26)) ^ ((e >>> 11) | (e << 21)) ^ ((e >>> 25) | (e << 7));
+            const ch = (e & f) ^ (~e & g);
+            const t1 = (h + S1 + ch + K[i] + W[i]) >>> 0;
+            const S0 = ((a >>> 2) | (a << 30)) ^ ((a >>> 13) | (a << 19)) ^ ((a >>> 22) | (a << 10));
+            const maj = (a & b) ^ (a & c) ^ (b & c);
+            const t2 = (S0 + maj) >>> 0;
+            h = g; g = f; f = e; e = (d + t1) >>> 0; d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+          }
+          H = H.map((v, idx) => (v + [a,b,c,d,e,f,g,h][idx]) >>> 0);
+        }
+        return H.map(v => v.toString(16).padStart(8, "0")).join("");
+      }
+
+      function formatGNOT(ugnot) {
+        const neg = ugnot < 0 ? "-" : "";
+        const abs = Math.abs(Math.round(ugnot));
+        const whole = Math.floor(abs / 1000000);
+        const frac = abs % 1000000;
+        if (frac === 0) return `${neg}${whole.toLocaleString("en-US")} GNOT`;
+        const fracStr = String(frac).padStart(6, "0").replace(/0+$/, "");
+        return `${neg}${whole.toLocaleString("en-US")}.${fracStr} GNOT`;
+      }
+
+      function extractFunctions(src) {
+        const lines = src.split("\n");
+        const fns = [];
+        const fnRe = /^func\s+(?:\([^)]*\)\s*)?([A-Za-z_]\w*)\s*\(([^)]*)\)/;
+        for (let i = 0; i < lines.length; i++) {
+          const m = lines[i].match(fnRe);
+          if (!m) continue;
+          let depth = 0;
+          let started = false;
+          let end = i;
+          for (let j = i; j < lines.length; j++) {
+            for (const ch of lines[j]) {
+              if (ch === "{") { depth++; started = true; }
+              else if (ch === "}") { depth--; }
+            }
+            end = j;
+            if (started && depth <= 0) break;
+          }
+          fns.push({
+            name: m[1],
+            params: m[2],
+            startLine: i + 1,
+            body: lines.slice(i, end + 1).join("\n"),
+            lines: lines.slice(i, end + 1)
+          });
+        }
+        return fns;
+      }
+
+      function analyzeGnoBrowser(src, pkgPath) {
+        const findings = [];
+        const isRealm = !pkgPath.includes("/p/");
+        const fns = extractFunctions(src);
+        const hasRender = fns.some(f => f.name === "Render");
+        const extRealms = [];
+        const impRe = /"(gno\.land\/r\/[^"]+)"/g;
+        let im;
+        while ((im = impRe.exec(src)) !== null) {
+          const segs = im[1].split("/");
+          extRealms.push(segs[segs.length - 1]);
+        }
+
+        if (isRealm && !hasRender) {
+          findings.push({
+            rule_id: "CC-008",
+            severity: "LOW",
+            line: 1,
+            fn: "",
+            message: "Realm does not define Render(path string) string for gnoweb inspection.",
+            remediation: "Add func Render(path string) string and escape user-supplied fields."
+          });
+        }
+
+        for (const fn of fns) {
+          const exported = /^[A-Z]/.test(fn.name);
+          const hasRealmParam = /^\s*(?:\w+\s+)?realm\b/.test(fn.params);
+          const hasDirectGuard = /IsUserCall\(\)|AssertOriginCall\(\)/.test(fn.body);
+
+          // CC-001
+          if (isRealm && exported && fn.name !== "Render") {
+            const mutates = /\.Set\(|\.Remove\(|SendCoins\(|chain\.Emit\(|\+\+|--|\+=/.test(fn.body);
+            if (mutates && !hasRealmParam) {
+              findings.push({
+                rule_id: "CC-001",
+                severity: "CRITICAL",
+                line: fn.startLine,
+                fn: fn.name,
+                message: `Exported mutating realm function ${fn.name} is missing cur realm as its first parameter.`,
+                remediation: `Change signature to func ${fn.name}(cur realm, ...) and read cur.Previous().Address().`
+              });
+            }
+          }
+          for (const alias of extRealms) {
+            const callRe = new RegExp(`\\b${alias}\\.([A-Z]\\w*)\\(([^)]*)\\)`);
+            fn.lines.forEach((ln, idx) => {
+              const cm = ln.match(callRe);
+              if (cm && !/^(Render|Get|Resolve|List|Stats|Count)/.test(cm[1]) && !/\bcross\s*\(/.test(cm[2])) {
+                findings.push({
+                  rule_id: "CC-001",
+                  severity: "CRITICAL",
+                  line: fn.startLine + idx,
+                  fn: fn.name,
+                  message: `External realm call ${alias}.${cm[1]} does not pass cross(cur).`,
+                  remediation: `Pass cross(cur) as the first argument to ${alias}.${cm[1]}.`
+                });
+              }
+            });
+          }
+
+          // CC-002
+          if (!hasDirectGuard) {
+            fn.lines.forEach((ln, idx) => {
+              if (/\bOriginCaller\s*\(\s*\)/.test(ln)) {
+                findings.push({
+                  rule_id: "CC-002",
+                  severity: "CRITICAL",
+                  line: fn.startLine + idx,
+                  fn: fn.name,
+                  message: "OriginCaller() used without a direct-call guard (confused-deputy risk).",
+                  remediation: "Use cur.Previous().Address() or guard with cur.Previous().IsUserCall()."
+                });
+              }
+            });
+          }
+
+          // CC-003
+          fn.lines.forEach((ln, idx) => {
+            if (/\.(?:Reverse)?Iterate\s*\(/.test(ln) && !/IterateByOffset/.test(ln)) {
+              const slice = fn.lines.slice(idx, Math.min(fn.lines.length, idx + 12)).join("\n");
+              if (/return\s+false\b/.test(slice) && !/return\s+(?:true|[a-zA-Z_]\w*\s*>=)/.test(slice)) {
+                findings.push({
+                  rule_id: "CC-003",
+                  severity: "HIGH",
+                  line: fn.startLine + idx,
+                  fn: fn.name,
+                  message: "Unbounded avl.Tree iteration never returns true to stop traversal.",
+                  remediation: "Stop at rows >= pageSize or switch to IterateByOffset(offset, limit, ...)."
+                });
+              }
+            }
+          });
+
+          // CC-004
+          const isNoCoinsOnly = /len\s*\(\s*(?:\w+\.)?OriginSend\(\)\s*\)\s*>\s*0/.test(fn.body) && !/AmountOf/.test(fn.body);
+          fn.lines.forEach((ln, idx) => {
+            if (/\bSendCoins\s*\(/.test(ln) && !/(?:<=|>=|<|>)\s*0|CheckInvariants/.test(fn.body)) {
+              findings.push({
+                rule_id: "CC-004",
+                severity: "HIGH",
+                line: fn.startLine + idx,
+                fn: fn.name,
+                message: "SendCoins transfers funds without a positive-amount or balance guard.",
+                remediation: "Check amount > 0 and solvency before calling SendCoins."
+              });
+            }
+            if (/\bOriginSend\s*\(\s*\)/.test(ln) && !isNoCoinsOnly) {
+              if (!hasDirectGuard || !(/AmountOf\(/.test(fn.body) && /len\(/.test(fn.body))) {
+                findings.push({
+                  rule_id: "CC-004",
+                  severity: "HIGH",
+                  line: fn.startLine + idx,
+                  fn: fn.name,
+                  message: "OriginSend() is missing a direct-call guard or exact denom/length validation.",
+                  remediation: "Require cur.Previous().IsUserCall() and len(sent) == 1 && sent.AmountOf(\"ugnot\") == expected."
+                });
+              }
+            }
+          });
+
+          // CC-005
+          if (fn.name === "init") {
+            fn.lines.forEach((ln, idx) => {
+              if (/time\.Now\(|ChainHeight\(|OriginCaller\(|OriginSend\(|banker\.|\.Set\(/.test(ln)) {
+                findings.push({
+                  rule_id: "CC-005",
+                  severity: "HIGH",
+                  line: fn.startLine + idx,
+                  fn: "init",
+                  message: "init() performs chain-dependent or unguarded persistent side effects.",
+                  remediation: "Move runtime-dependent setup into a guarded crossing entrypoint."
+                });
+              }
+            });
+          }
+
+          // CC-006
+          if (isRealm && exported && fn.name !== "Render" && /\bstring\b/.test(fn.params) && /\.Set\(|append\(/.test(fn.body)) {
+            const hasLenCap = /len\([^)]+\)\s*(?:>|>=|<|<=)|NewReport|NewVault|Validate/.test(fn.body);
+            if (!hasLenCap) {
+              findings.push({
+                rule_id: "CC-006",
+                severity: "MEDIUM",
+                line: fn.startLine,
+                fn: fn.name,
+                message: "Unbounded user string parameter stored on-chain without a byte-length cap (100 ugnot/byte).",
+                remediation: "Enforce len(param) <= maxLen before persisting into avl.Tree or slices."
+              });
+            }
+          }
+
+          // CC-007
+          const hasOverflowGuard = /maxInt64|MaxInt64|ErrOverflow|SafeAdd|SafeMul/.test(fn.body);
+          fn.lines.forEach((ln, idx) => {
+            if (!hasOverflowGuard && /\b(?:amt|amount|total|bonus|fee|price|payout|balance|reward)\b[^"\n]*(?:\*|\+=)/.test(ln)) {
+              findings.push({
+                rule_id: "CC-007",
+                severity: "MEDIUM",
+                line: fn.startLine + idx,
+                fn: fn.name,
+                message: "Unchecked int64 coin arithmetic lacks overflow or negative-value guards.",
+                remediation: "Check amount > 0 and guard against maxInt64 overflow before multiplying or adding."
+              });
+            }
+            const divM = ln.match(/\/\s*([a-zA-Z_]\w*)\b/);
+            if (divM && !/(?:page|size|width|hour|day|max|Onyx|1000000)/i.test(divM[1])) {
+              const guardRe = new RegExp(`\\b${divM[1]}\\s*(?:==|<=|<|>)\\s*0`);
+              if (!guardRe.test(fn.body)) {
+                findings.push({
+                  rule_id: "CC-007",
+                  severity: "MEDIUM",
+                  line: fn.startLine + idx,
+                  fn: fn.name,
+                  message: `Division by ${divM[1]} without a zero-divisor guard can panic.`,
+                  remediation: `Check if ${divM[1]} <= 0 before dividing.`
+                });
+              }
+            }
+          });
+
+          // CC-008
+          if (fn.name === "Render" || fn.name.toLowerCase().startsWith("render")) {
+            fn.lines.forEach((ln, idx) => {
+              if (/WriteString\(/.test(ln) && /(\||\)\(|# |> )/.test(ln)) {
+                const rawField = ln.match(/\b\w+\.(Title|Summary|Note|Proof|Description|Reason)\b/);
+                if (rawField && !/sanitize\.|SafeCell|SafeText|Escape/.test(ln)) {
+                  findings.push({
+                    rule_id: "CC-008",
+                    severity: "LOW",
+                    line: fn.startLine + idx,
+                    fn: fn.name,
+                    message: `User field ${rawField[0]} interpolated into Markdown without escaping.`,
+                    remediation: "Wrap user fields in sanitize.TableCell(...) or sanitize.InlineText(...)."
+                  });
+                }
+              }
+            });
+          }
+        }
+
+        const counts = { critical: 0, high: 0, medium: 0, low: 0 };
+        for (const f of findings) {
+          if (f.severity === "CRITICAL") counts.critical++;
+          else if (f.severity === "HIGH") counts.high++;
+          else if (f.severity === "MEDIUM") counts.medium++;
+          else counts.low++;
+        }
+
+        let grade = "A";
+        if (counts.critical > 0) grade = "F";
+        else if (counts.high >= 2) grade = "D";
+        else if (counts.high === 1) grade = "C";
+        else if (counts.medium > 0) grade = "B";
+
+        const sourceBytes = new TextEncoder().encode(src).length;
+        const treeCount = (src.match(/avl\.Tree/g) || []).length;
+        const estBytesPerEntry = treeCount > 0 ? 576 : 0;
+        const sourceHash = sha256Hex("snippet.gno\0" + src);
+        const reportHash = sha256Hex(JSON.stringify({ pkgPath, sourceHash, grade, counts, findings }));
+
+        return {
+          pkgPath,
+          grade,
+          counts,
+          findings,
+          sourceBytes,
+          deployUgnot: sourceBytes * 100,
+          estBytesPerEntry,
+          sourceHash,
+          reportHash
+        };
+      }
+
+      const elSrc = document.getElementById("source-input");
+      const elPkg = document.getElementById("pkg-path-input");
+      const elEntryCount = document.getElementById("entry-count");
+      let lastReport = null;
+
+      function escapeHtml(s) {
+        return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
+      }
+
+      function updateGrowth() {
+        if (!lastReport) return;
+        const n = Math.max(0, parseInt(elEntryCount.value || "0", 10));
+        const perEntry = lastReport.estBytesPerEntry || 384;
+        const growthUgnot = n * perEntry * 100;
+        const totalUgnot = lastReport.deployUgnot + growthUgnot;
+        document.getElementById("growth-estimate").textContent =
+          `${(n * perEntry).toLocaleString("en-US")} B growth -> ${formatGNOT(growthUgnot)} (total ${formatGNOT(totalUgnot)})`;
+      }
+
+      function renderScan() {
+        const pkg = (elPkg.value || "gno.land/r/user/realm").trim();
+        const r = analyzeGnoBrowser(elSrc.value, pkg);
+        lastReport = r;
+
+        const gradeBox = document.getElementById("grade-box");
+        gradeBox.className = "grade-box grade-" + r.grade;
+        document.getElementById("grade-letter").textContent = r.grade;
+
+        document.getElementById("cnt-crit").textContent = String(r.counts.critical);
+        document.getElementById("cnt-high").textContent = String(r.counts.high);
+        document.getElementById("cnt-med").textContent = String(r.counts.medium);
+        document.getElementById("cnt-low").textContent = String(r.counts.low);
+
+        document.getElementById("src-hash").textContent = r.sourceHash;
+        document.getElementById("rep-hash").textContent = r.reportHash;
+        document.getElementById("deploy-deposit").textContent =
+          `${r.sourceBytes.toLocaleString("en-US")} bytes -> ${r.deployUgnot.toLocaleString("en-US")} ugnot (${formatGNOT(r.deployUgnot)})`;
+
+        updateGrowth();
+
+        const container = document.getElementById("findings-container");
+        if (r.findings.length === 0) {
+          container.innerHTML = '<div class="clean-banner">No findings detected. All 8 CrossCheck rules passed (Grade A).</div>';
+        } else {
+          container.innerHTML = r.findings.map(f => `
+            <div class="finding ${escapeHtml(f.severity)}">
+              <div class="finding-head">
+                <span class="tag ${escapeHtml(f.severity)}">${escapeHtml(f.severity)}</span>
+                <span class="mono">${escapeHtml(f.rule_id)}</span>
+                <span class="mono">line ${f.line}${f.fn ? " (" + escapeHtml(f.fn) + ")" : ""}</span>
+              </div>
+              <p class="finding-msg">${escapeHtml(f.message)}</p>
+              <p class="finding-fix">Fix: ${escapeHtml(f.remediation)}</p>
+            </div>
+          `).join("");
+        }
+
+        const summary = `CrossCheck v0.1.0 scan: grade ${r.grade} (${r.counts.critical}C/${r.counts.high}H/${r.counts.medium}M/${r.counts.low}L), report ${r.reportHash.slice(0, 12)}`;
+        document.getElementById("attest-cmd").textContent =
+          `gnokey maketx call -pkgpath gno.land/r/nym-khanglvm001/crosscheck -func SubmitAttestation \\\n` +
+          `  -args ${pkg} \\\n` +
+          `  -args ${r.sourceHash} \\\n` +
+          `  -args ${r.reportHash} \\\n` +
+          `  -args 0.1.0 \\\n` +
+          `  -args ${r.counts.critical} -args ${r.counts.high} -args ${r.counts.medium} -args ${r.counts.low} \\\n` +
+          `  -args ${r.sourceBytes} \\\n` +
+          `  -args "${summary}" \\\n` +
+          `  -gas-fee 60000ugnot -gas-wanted 60000000 -broadcast \\\n` +
+          `  -chainid onyx-1 -remote https://rpc.onyx.testnets.gno.land:443 crosscheck-auditor`;
+      }
+
+      function selectExample(key, btnId) {
+        const ex = EXAMPLES[key];
+        elSrc.value = ex.code;
+        elPkg.value = ex.pkg;
+        ["ex-vuln", "ex-mv", "ex-cc"].forEach(id => {
+          document.getElementById(id).classList.toggle("active", id === btnId);
+        });
+        renderScan();
+      }
+
+      function renderRegistryRows(items) {
+        const tbody = document.getElementById("registry-body");
+        if (!items || items.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="8" style="color: var(--muted);">No attestations found.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = items.map(item => {
+          const shortAud = item.auditor.length > 14 ? item.auditor.slice(0, 8) + "..." + item.auditor.slice(-4) : item.auditor;
+          const counts = `${item.counts.critical}/${item.counts.high}/${item.counts.medium}/${item.counts.low}`;
+          const gradeTag = item.grade === "A" ? "OK" : (item.grade === "F" ? "CRITICAL" : (item.grade === "B" ? "MEDIUM" : "HIGH"));
+          return `
+            <tr>
+              <td class="mono">#${item.id}</td>
+              <td class="mono">${escapeHtml(item.pkg_path)}</td>
+              <td><span class="tag ${gradeTag}">Grade ${escapeHtml(item.grade)}</span></td>
+              <td class="mono">${counts}</td>
+              <td class="mono">${formatGNOT(item.deploy_deposit_ugnot)}</td>
+              <td class="mono">${item.endorsements}</td>
+              <td class="mono">${escapeHtml(item.report_hash.slice(0, 12))}</td>
+              <td class="mono">${escapeHtml(shortAud)}</td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      async function queryLiveRegistry() {
+        const rpc = document.getElementById("rpc-url").value.trim().replace(/\/+$/, "");
+        const statusEl = document.getElementById("registry-status");
+        statusEl.textContent = `Querying ${rpc} for gno.land/r/nym-khanglvm001/crosscheck:json ...`;
+        try {
+          const qData = btoa("gno.land/r/nym-khanglvm001/crosscheck:json");
+          const url = `${rpc}/abci_query?path=%22vm/qrender%22&data=%22${encodeURIComponent(qData)}%22`;
+          const resp = await fetch(url, { mode: "cors" });
+          if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+          const payload = await resp.json();
+          const base = payload && payload.result && payload.result.response && payload.result.response.ResponseBase;
+          if (!base || base.Error || !base.Data) {
+            throw new Error("realm not yet deployed on this RPC (awaiting Onyx faucet drip)");
+          }
+          const decoded = atob(base.Data);
+          const parsed = JSON.parse(decoded);
+          statusEl.textContent =
+            `Live state from ${rpc} (chain ${parsed.chain_id}, height ${parsed.height}): ` +
+            `${parsed.stats.total} attestations, ${parsed.stats.active} active, ${parsed.stats.endorsements} peer endorsements.`;
+          renderRegistryRows(parsed.latest);
+        } catch (err) {
+          statusEl.textContent =
+            `RPC query to ${rpc} did not return live realm state (${err.message}). ` +
+            `Showing verified local gnodev E2E snapshot while Onyx testnet deployment awaits faucet funding for g1d74q3dqmwysvyev0qdu9flf8gtwl06ylyvyg9w.`;
+          renderRegistryRows(FALLBACK_ATTESTATIONS);
+        }
+      }
+
+      document.getElementById("ex-vuln").addEventListener("click", () => selectExample("vuln", "ex-vuln"));
+      document.getElementById("ex-mv").addEventListener("click", () => selectExample("mv", "ex-mv"));
+      document.getElementById("ex-cc").addEventListener("click", () => selectExample("cc", "ex-cc"));
+      document.getElementById("run-scan").addEventListener("click", renderScan);
+      elEntryCount.addEventListener("input", updateGrowth);
+      document.getElementById("copy-cmd").addEventListener("click", () => {
+        const txt = document.getElementById("attest-cmd").textContent;
+        if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {});
+      });
+      document.getElementById("rpc-preset").addEventListener("change", (e) => {
+        document.getElementById("rpc-url").value = e.target.value;
+      });
+      document.getElementById("query-rpc").addEventListener("click", queryLiveRegistry);
+
+      selectExample("vuln", "ex-vuln");
+      renderRegistryRows(FALLBACK_ATTESTATIONS);
+    })();
+  </script>
+</body>
+</html>

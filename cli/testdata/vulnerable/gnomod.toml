@@ -1,0 +1,2 @@
+module = "gno.land/r/demo/vuln_vault"
+gno = "0.9"
