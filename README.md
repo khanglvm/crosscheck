@@ -4,6 +4,7 @@ CrossCheck is a static security analyzer, MCP tool server, and on-chain audit at
 
 - Live browser inspector: https://khanglvm.github.io/crosscheck/
 - 60-second studio demo walkthrough (MP4): https://khanglvm.github.io/crosscheck/demo-walkthrough.mp4
+- 60-second demo film (YouTube): https://youtu.be/qEhOJT5mhnI
 - Pure package: `gno.land/p/nym-khanglvm001/auditcheck/v0`
 - Attestation realm: `gno.land/r/nym-khanglvm001/crosscheck`
 - Target testnet: `onyx-1` (namespace `nym-khanglvm001`, deployer `g1d74q3dqmwysvyev0qdu9flf8gtwl06ylyvyg9w`)
@@ -126,7 +127,7 @@ All checks were executed locally against Gno `v1.8.1-rc.1` and Go `1.27.3`:
 - Real-world codebase validation: Running `crosscheck scan` on MilestoneVault's `gno/` codebase caught a genuine unbounded `ReverseIterate` loop in `renderUser` (`CC-003`, High) and unchecked coin sums (`CC-007`). Bounding `renderUser` pagination and guarding coin sums brought MilestoneVault to Grade A (`0 Critical | 0 High | 0 Medium | 0 Low`) with 29/29 passing `gno test` checks.
 - Web inspector (`docs/index.html`): 0 console errors and `CLS = 0.0000` at both `1440x900` and `390x844` in headless Chromium.
 
-Watch the [60-second demo walkthrough](https://khanglvm.github.io/crosscheck/demo-walkthrough.mp4) (thumbnail in [marketing/crosscheck_demo_thumb.png](marketing/crosscheck_demo_thumb.png)) or follow [docs/DEMO.md](docs/DEMO.md) to run each step locally.
+Watch the [60-second demo film on YouTube](https://youtu.be/qEhOJT5mhnI) or the [60-second demo walkthrough](https://khanglvm.github.io/crosscheck/demo-walkthrough.mp4) (thumbnail in [marketing/crosscheck_demo_thumb.png](marketing/crosscheck_demo_thumb.png)), or follow [docs/DEMO.md](docs/DEMO.md) to run each step locally.
 
 ## Repository layout
 
