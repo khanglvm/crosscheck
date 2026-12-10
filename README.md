@@ -5,13 +5,23 @@ CrossCheck is a static security analyzer, MCP tool server, and on-chain audit at
 - Live browser inspector: https://khanglvm.github.io/crosscheck/
 - 60-second studio demo walkthrough (MP4): https://khanglvm.github.io/crosscheck/demo-walkthrough.mp4
 - 60-second demo film (YouTube): https://youtu.be/qEhOJT5mhnI
-- Pure package: `gno.land/p/nym-khanglvm001/auditcheck/v0`
-- Attestation realm: `gno.land/r/nym-khanglvm001/crosscheck`
-- Target testnet: `onyx-1` (namespace `nym-khanglvm001`, deployer `g1d74q3dqmwysvyev0qdu9flf8gtwl06ylyvyg9w`)
+- Pure package on Onyx: https://onyx.testnets.gno.land/p/nym-khanglvm001/auditcheck/v0 (`gno.land/p/nym-khanglvm001/auditcheck/v0`)
+- Attestation realm on Onyx: https://onyx.testnets.gno.land/r/nym-khanglvm001/crosscheck (`gno.land/r/nym-khanglvm001/crosscheck`)
+- Chain: `onyx-1` (Gno `v1.8.1-rc.1`, namespace `nym-khanglvm001`, deployer `g1d74q3dqmwysvyev0qdu9flf8gtwl06ylyvyg9w`)
 
-## Deployment status on Onyx
+## Live deployment on Onyx
 
-Both the pure package and the attestation realm compile and pass all 22 `gno test` checks plus a full local `gnodev` end-to-end transaction flow (`SubmitAttestation`, `EndorseAttestation`, and `vm/qrender`). Live publication to `onyx-1` is currently gated on faucet funding for deployer address `g1d74q3dqmwysvyev0qdu9flf8gtwl06ylyvyg9w`. Once funded with at least 12 GNOT, running `./scripts/deploy-onyx.sh` publishes the package, waits for `gpao` enablement, deploys the realm, and records CrossCheck's own Grade A self-audit attestation.
+Both the pure package and the attestation realm are live on `onyx-1`, along with two active Grade A attestations (`0/0/0/0` findings):
+
+| Step | Height | Transaction hash |
+|---|---:|---|
+| Register `nym-khanglvm001` | 1751425 | `cD53VPd/CI/PNPVgPlTCM3yC1vU+TNPzZfEuhfjkrzU=` |
+| Deploy `gno.land/p/nym-khanglvm001/auditcheck/v0` | 1751466 | `BGlOcIw5sErjQVlhWJdCa/xzITWjlgTBDOcNNopwqF0=` |
+| Deploy `gno.land/r/nym-khanglvm001/crosscheck` | 1751478 | `1t1MH5R9IbKrdfJGpF3EnFuWBbFoZ9jBW06380JuVT4=` |
+| Attestation #1: `gno.land/r/nym-khanglvm001/crosscheck` (Grade A, `6d3c22a2b879`) | 1751487 | `9lNzVRpCLNilr4PivI8yE4PPJJO+j96UZgEM+ZAuA9U=` |
+| Attestation #2: `gno.land/r/nym-khanglvm001/milestonevault` (Grade A, `50f7f12982f1`) | 1751492 | `8G0b6iOZQagai7Ky4Yj1yW1eawEyMH2QyqxO6RLmAz0=` |
+
+Both realms appear on the live leaderboard at https://onyx.testnets.gno.land/r/nym-khanglvm001/crosscheck (`vm/qrender` verified, HTTP 200).
 
 ## Quick start
 
